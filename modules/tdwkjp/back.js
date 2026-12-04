@@ -49,6 +49,15 @@ if (pagesettingjson) {
 // Replace the placeholder {{html}} with the generated backhtml content
 html = html.replace(new RegExp("{{html}}", "g"), backhtml);
 
+/* İletişim satırı adresi (3 Ara 2026, g-20261203-9dd0): yalın site içi ad («iletisim») göreli bırakılınca alt sayfada
+   /<dil>/<sayfa>/iletisim 404 oluyordu → dil önekli tam yola çevrilir; tel:/mailto:/http(s)/#/kök yol aynen kalır; dil sözlüğü okunur. */
+function m3Href(val) {
+  var s = String(m3Lang(val)).trim();
+  if (!s) { return "#"; }
+  if (/^(https?:)?\/\//i.test(s) || /^(mailto:|tel:|sms:|#|\/)/i.test(s)) { return s; }
+  if (/^\s*(javascript|vbscript|data):/i.test(s)) { return "#"; }
+  return wxLangInternalHref(s);
+}
 menucontactlist = "";
 for (var key of (json.data || [])) {
   var m3Spot = m3Lang(key.spot);
@@ -56,7 +65,7 @@ for (var key of (json.data || [])) {
   var m3SpotColor = (key.spotcolor && String(key.spotcolor).trim()) ? String(key.spotcolor).trim() : "#000";
   var m3IconColor = (key.iconcolor && String(key.iconcolor).trim()) ? String(key.iconcolor).trim() : "#000";
   menucontactlist += `
-    <a href="${key.url || "#"}" class="mobil-closed" target="_blank" rel="noopener noreferrer">
+    <a href="${m3Href(key.url)}" class="mobil-closed" target="_blank" rel="noopener noreferrer">
      <div class="material-symbols-outlined modulex-icon" style="color:${m3IconColor}">${key.icon || ""}</div>
      <div>
       <div  class="modulex-title">${m3Lang(key.name)}</div>

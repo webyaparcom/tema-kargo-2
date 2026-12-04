@@ -66,6 +66,10 @@
   .menu__link:hover {
     opacity: 1;
   }
+  /* 20 Kas 2026 (görev 20261120-060127-s74y): dil çubuğu (langbar) rengini currentColor ile modülden alır; .footer yazı rengi vermediği için
+     sayfa metnine (açık modda koyu) düşüyordu → renkli zeminde TR/EN 2.03 (ajans-2) / 3.13 (kargo-2). Modülün diğer yazıları gibi
+     beyaz; açılır liste kendi zemin/yazısını (--wm-lang-menu-*) taşıdığından etkilenmez. */
+  .footer .wm-langbar { --wm-lang-color: #fff; }
   .footer p {
     color: #fff;
     margin: 15px 0 10px 0;

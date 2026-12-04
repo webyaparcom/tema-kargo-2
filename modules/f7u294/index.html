@@ -42,6 +42,7 @@
   .modulex-cagri-takip-no-setiket { font-size: 0.85rem; font-weight: 700; }
   .modulex-cagri-takip-no-skutu { display: flex; align-items: center; gap: 8px; padding: 6px; padding-inline-start: 14px; border: 2px solid --cizgi--; border-radius: 14px; background: --bg--; transition: border-color 0.25s ease, box-shadow 0.25s ease; }
   .modulex-cagri-takip-no-skutu:focus-within { border-color: --accent--; box-shadow: 0 0 0 4px color-mix(in srgb, --accent-- 20%, transparent); }
+  .modulex-cagri-takip-no-skutu--hata, .modulex-cagri-takip-no-skutu--hata:focus-within { border-color: #c62828; box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.18); }
   .modulex-cagri-takip-no-sikon { color: --accentInk--; font-size: 24px; }
   .modulex-cagri-takip-no-sgirdi { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: --yaziRenk--; font: inherit; font-size: 1.1rem; font-weight: 600; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
   .modulex-cagri-takip-no-sgirdi:focus { outline: none; }
@@ -93,6 +94,17 @@
     const takip = (s) => {
         s.querySelectorAll("form[data-takip]").forEach((f) => {
           const g = f.querySelector("input:not([type=hidden])");
+          /* 3 Ara 2026 (kırık taraması #20): dar ekranda (390 px) boş alanla gönder düğmesine basılınca tarayıcının doğrulama
+             balonu her zaman görünmüyordu (düğme yalnız ok ikonu; tepki yok gibi). Boş/yalnız boşluk girdide gönderim durdurulur,
+             alan odaklanır ve kutu hata durumuna geçer (aria-invalid + sınıf); yazınca kalkar. JS yoksa yerel required aynen. */
+          const k = g && g.closest("." + P + "-skutu");
+          const hata = (v) => { if (!g) return; g.setAttribute("aria-invalid", v ? "true" : "false"); if (k) k.classList.toggle(P + "-skutu--hata", v); };
+          const b = f.querySelector("button[type=submit]");
+          if (g && b) b.addEventListener("click", (e) => {
+            if (g.value.replace(/\s+/g, "")) return;
+            e.preventDefault(); g.value = ""; hata(true); g.focus(); g.reportValidity();
+          });
+          if (g) g.addEventListener("input", () => hata(false));
           f.addEventListener("submit", (e) => {
             if (!g) return;
             g.value = g.value.replace(/\s+/g, "");
